@@ -470,63 +470,63 @@
         function validateInputs() {
             const visibility = parseFloat(document.getElementById('visibility').value);
             if (visibility > 12) {
-                showError('❌ Visibility cannot exceed 12 miles. Please enter a value between 0 and 12.');
+                showError(' Visibility cannot exceed 12 miles. Please enter a value between 0 and 12.');
                 return false;
             }
             if (visibility < 0) {
-                showError('❌ Visibility cannot be negative. Please enter a value between 0 and 12.');
+                showError(' Visibility cannot be negative. Please enter a value between 0 and 12.');
                 return false;
             }
             
             const temp = parseFloat(tempSlider.value);
             if (temp > 130) {
-                showError('❌ Temperature cannot exceed 130°F. Please enter a value between -50 and 130.');
+                showError(' Temperature cannot exceed 130°F. Please enter a value between -50 and 130.');
                 return false;
             }
             if (temp < -50) {
-                showError('❌ Temperature cannot be below -50°F. Please enter a value between -50 and 130.');
+                showError(' Temperature cannot be below -50°F. Please enter a value between -50 and 130.');
                 return false;
             }
             
             const humidity = parseFloat(humiditySlider.value);
             if (humidity > 100) {
-                showError('❌ Humidity cannot exceed 100%. Please enter a value between 0 and 100.');
+                showError(' Humidity cannot exceed 100%. Please enter a value between 0 and 100.');
                 return false;
             }
             if (humidity < 0) {
-                showError('❌ Humidity cannot be negative. Please enter a value between 0 and 100.');
+                showError(' Humidity cannot be negative. Please enter a value between 0 and 100.');
                 return false;
             }
             
             const precipitation = parseFloat(document.getElementById('precipitation').value);
             if (precipitation > 10) {
-                showError('❌ Precipitation cannot exceed 10 inches. Please enter a value between 0 and 10.');
+                showError(' Precipitation cannot exceed 10 inches. Please enter a value between 0 and 10.');
                 return false;
             }
             if (precipitation < 0) {
-                showError('❌ Precipitation cannot be negative. Please enter a value between 0 and 10.');
+                showError(' Precipitation cannot be negative. Please enter a value between 0 and 10.');
                 return false;
             }
             
             const duration = parseFloat(document.getElementById('duration').value);
             if (duration > 1440) {
-                showError('❌ Duration cannot exceed 1440 minutes (24 hours). Please enter a lower value.');
+                showError(' Duration cannot exceed 1440 minutes (24 hours). Please enter a lower value.');
                 return false;
             }
             if (duration < 0) {
-                showError('❌ Duration cannot be negative. Please enter a value between 0 and 1440.');
+                showError(' Duration cannot be negative. Please enter a value between 0 and 1440.');
                 return false;
             }
             
             const hour = parseInt(document.getElementById('hour').value);
             if (hour < 0 || hour > 23) {
-                showError('❌ Hour must be between 0 and 23. Please select a valid hour.');
+                showError(' Hour must be between 0 and 23. Please select a valid hour.');
                 return false;
             }
             
             const month = parseInt(document.getElementById('month').value);
             if (month < 1 || month > 12) {
-                showError('❌ Month must be between 1 and 12. Please select a valid month.');
+                showError(' Month must be between 1 and 12. Please select a valid month.');
                 return false;
             }
             
@@ -648,23 +648,23 @@
                 let userMessage = 'Prediction failed. ';
                 
                 if (error.message && error.message.includes('Visibility')) {
-                    userMessage = '❌ Visibility must be between 0 and 12 miles.';
+                    userMessage = ' Visibility must be between 0 and 12 miles.';
                 } else if (error.message && error.message.includes('Temperature')) {
-                    userMessage = '❌ Temperature must be between -50°F and 130°F.';
+                    userMessage = ' Temperature must be between -50°F and 130°F.';
                 } else if (error.message && error.message.includes('Humidity')) {
-                    userMessage = '❌ Humidity must be between 0% and 100%.';
+                    userMessage = ' Humidity must be between 0% and 100%.';
                 } else if (error.message && error.message.includes('Precipitation')) {
-                    userMessage = '❌ Precipitation must be between 0 and 10 inches.';
+                    userMessage = ' Precipitation must be between 0 and 10 inches.';
                 } else if (error.message && error.message.includes('Hour')) {
-                    userMessage = '❌ Hour must be between 0 and 23.';
+                    userMessage = ' Hour must be between 0 and 23.';
                 } else if (error.message && error.message.includes('Month')) {
-                    userMessage = '❌ Month must be between 1 and 12.';
+                    userMessage = ' Month must be between 1 and 12.';
                 } else if (error.message && error.message.includes('Duration')) {
-                    userMessage = '❌ Duration must be between 0 and 1440 minutes.';
+                    userMessage = ' Duration must be between 0 and 1440 minutes.';
                 } else if (error.message && error.message.includes('must be 0 or 1')) {
-                    userMessage = '❌ Checkbox values must be 0 or 1. Please use the checkboxes.';
+                    userMessage = ' Checkbox values must be 0 or 1. Please use the checkboxes.';
                 } else {
-                    userMessage = `❌ ${error.message || 'Please check your inputs and try again.'}`;
+                    userMessage = ` ${error.message || 'Please check your inputs and try again.'}`;
                 }
                 
                 showError(userMessage);
