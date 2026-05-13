@@ -206,6 +206,17 @@
             box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
         }
 
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 1px solid #f5c6cb;
+            display: none;
+        }
+
         .modal {
             display: none;
             position: fixed;
@@ -247,7 +258,6 @@
 
         .close-modal:hover { color: #333; }
 
-        /* NEW STYLES FOR EXPECTED SEVERITY AS PRIMARY */
         .expected-severity-big {
             font-size: 72px;
             font-weight: bold;
@@ -268,12 +278,17 @@
             margin: 10px auto;
         }
 
+        .confidence-high { background: #d4edda; color: #155724; }
+        .confidence-medium { background: #fff3cd; color: #856404; }
+        .confidence-low { background: #f8d7da; color: #721c24; }
+
         .prob-detail {
             font-size: 14px;
             margin-top: 5px;
         }
 
         .severity-icon { font-size: 50px; margin-bottom: 10px; }
+        
         .loading {
             display: inline-block;
             width: 18px;
@@ -298,14 +313,16 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1> Accident Severity Predictor</h1>
+            <h1>Accident Severity Predictor</h1>
             <p>AI-powered prediction | Based on 7.7M US Accidents | XGBoost Model</p>
         </div>
+
+        <div id="errorMessage" class="error-message"></div>
 
         <div class="grid">
             <!-- CARD 1: Text Keywords -->
             <div class="card">
-                <h3> Accident Keywords :</h3>
+                <h3>Accident Keywords :</h3>
                 <div class="checkbox-grid">
                     <label class="checkbox-item"><input type="checkbox" id="has_road_closed"> Road Closed</label>
                     <label class="checkbox-item"><input type="checkbox" id="has_blocked"> Lanes Blocked</label>
@@ -318,7 +335,7 @@
 
             <!-- CARD 2: Road Features -->
             <div class="card">
-                <h3> Road Features :</h3>
+                <h3>Road Features :</h3>
                 <div class="checkbox-grid">
                     <label class="checkbox-item"><input type="checkbox" id="trafficSignal"> Traffic Signal</label>
                     <label class="checkbox-item"><input type="checkbox" id="stop"> Stop Sign</label>
@@ -331,7 +348,7 @@
 
             <!-- CARD 3: Time & Location -->
             <div class="card">
-                <h3> Time & Location :</h3>
+                <h3>Time & Location :</h3>
                 <div class="input-group">
                     <label>Hour of Day</label>
                     <select id="hour">
@@ -364,7 +381,7 @@
 
             <!-- CARD 4: Weather -->
             <div class="card">
-                <h3> Weather Conditions :</h3>
+                <h3>Weather Conditions :</h3>
                 <div class="input-group">
                     <label>Temperature (°F) <span id="tempValue" class="slider-value">65</span></label>
                     <input type="range" id="temperature" min="-50" max="130" value="65" step="1">
@@ -391,7 +408,7 @@
 
             <!-- CARD 5: Additional -->
             <div class="card">
-                <h3> Additional Factors :</h3>
+                <h3>Additional Factors :</h3>
                 <div class="input-group">
                     <label>Month</label>
                     <select id="month">
@@ -412,22 +429,16 @@
             </div>
         </div>
 
-        <button class="predict-btn" id="predictBtn"> Predict Severity</button>
+        <button class="predict-btn" id="predictBtn">Predict Severity</button>
     </div>
 
-    <!-- Modal Popup - REDESIGNED -->
+    <!-- Modal Popup -->
     <div id="resultModal" class="modal">
         <div class="modal-content">
             <span class="close-modal">&times;</span>
             <div class="severity-icon" id="severityIcon"></div>
-            
-            <!-- EXPECTED SEVERITY (BIG & BOLD - PRIMARY) -->
             <div class="expected-severity-big" id="expectedSeverityBig">-</div>
-            
-            <!-- Confidence Badge -->
             <div class="confidence-badge" id="confidenceBadge">-</div>
-            
-            <!-- Probability Distribution -->
             <div id="allProbabilities" style="margin-top: 20px; font-size: 14px; text-align: left; background: #f5f5f5; padding: 15px; border-radius: 12px;"></div>
         </div>
     </div>
@@ -444,10 +455,93 @@
         const modal = document.getElementById('resultModal');
         const closeModal = document.querySelector('.close-modal');
         const predictBtn = document.getElementById('predictBtn');
+        const errorDiv = document.getElementById('errorMessage');
 
         function getCheckbox(id) { return document.getElementById(id).checked ? 1 : 0; }
 
+        function showError(message) {
+            errorDiv.textContent = message;
+            errorDiv.style.display = 'block';
+            setTimeout(() => {
+                errorDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function validateInputs() {
+            const visibility = parseFloat(document.getElementById('visibility').value);
+            if (visibility > 12) {
+                showError('❌ Visibility cannot exceed 12 miles. Please enter a value between 0 and 12.');
+                return false;
+            }
+            if (visibility < 0) {
+                showError('❌ Visibility cannot be negative. Please enter a value between 0 and 12.');
+                return false;
+            }
+            
+            const temp = parseFloat(tempSlider.value);
+            if (temp > 130) {
+                showError('❌ Temperature cannot exceed 130°F. Please enter a value between -50 and 130.');
+                return false;
+            }
+            if (temp < -50) {
+                showError('❌ Temperature cannot be below -50°F. Please enter a value between -50 and 130.');
+                return false;
+            }
+            
+            const humidity = parseFloat(humiditySlider.value);
+            if (humidity > 100) {
+                showError('❌ Humidity cannot exceed 100%. Please enter a value between 0 and 100.');
+                return false;
+            }
+            if (humidity < 0) {
+                showError('❌ Humidity cannot be negative. Please enter a value between 0 and 100.');
+                return false;
+            }
+            
+            const precipitation = parseFloat(document.getElementById('precipitation').value);
+            if (precipitation > 10) {
+                showError('❌ Precipitation cannot exceed 10 inches. Please enter a value between 0 and 10.');
+                return false;
+            }
+            if (precipitation < 0) {
+                showError('❌ Precipitation cannot be negative. Please enter a value between 0 and 10.');
+                return false;
+            }
+            
+            const duration = parseFloat(document.getElementById('duration').value);
+            if (duration > 1440) {
+                showError('❌ Duration cannot exceed 1440 minutes (24 hours). Please enter a lower value.');
+                return false;
+            }
+            if (duration < 0) {
+                showError('❌ Duration cannot be negative. Please enter a value between 0 and 1440.');
+                return false;
+            }
+            
+            const hour = parseInt(document.getElementById('hour').value);
+            if (hour < 0 || hour > 23) {
+                showError('❌ Hour must be between 0 and 23. Please select a valid hour.');
+                return false;
+            }
+            
+            const month = parseInt(document.getElementById('month').value);
+            if (month < 1 || month > 12) {
+                showError('❌ Month must be between 1 and 12. Please select a valid month.');
+                return false;
+            }
+            
+            return true;
+        }
+
         predictBtn.addEventListener('click', async () => {
+            errorDiv.style.display = 'none';
+            
+            if (!validateInputs()) {
+                predictBtn.innerHTML = 'Predict Severity';
+                predictBtn.disabled = false;
+                return;
+            }
+            
             predictBtn.innerHTML = 'Predicting... <span class="loading"></span>';
             predictBtn.disabled = true;
 
@@ -494,23 +588,38 @@
                     method: 'POST', headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(requestData)
                 });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    let errorMsg = 'Prediction failed. ';
+                    
+                    if (errorData.detail) {
+                        if (Array.isArray(errorData.detail)) {
+                            errorMsg += errorData.detail.map(e => e.msg).join(', ');
+                        } else {
+                            errorMsg += errorData.detail;
+                        }
+                    } else {
+                        errorMsg += `Server error: ${response.status}`;
+                    }
+                    
+                    throw new Error(errorMsg);
+                }
+
                 const result = await response.json();
                 
                 const expectedSeverity = result.expected_severity;
                 const confidence = result.confidence;
                 
-                // Determine color class based on expected severity
                 let severityClass = 'sev-2';
                 if (expectedSeverity >= 3.5) severityClass = 'sev-4';
                 else if (expectedSeverity >= 2.5) severityClass = 'sev-3';
                 else if (expectedSeverity >= 1.5) severityClass = 'sev-2';
                 else severityClass = 'sev-1';
                 
-                // Display EXPECTED SEVERITY as PRIMARY (BIG)
                 document.getElementById('expectedSeverityBig').innerHTML = expectedSeverity.toFixed(2);
                 document.getElementById('expectedSeverityBig').className = `expected-severity-big ${severityClass}`;
                 
-                // Set icon based on expected severity
                 const icons = {1: ' Minor', 2: ' Moderate', 3: ' Serious', 4: ' Severe'};
                 let iconLevel = 2;
                 if (expectedSeverity >= 3.5) iconLevel = 4;
@@ -519,25 +628,48 @@
                 else iconLevel = 1;
                 document.getElementById('severityIcon').textContent = icons[iconLevel];
                 
-                // Confidence badge
                 const badge = document.getElementById('confidenceBadge');
                 badge.textContent = `${confidence} (${(result.probability * 100).toFixed(1)}%)`;
                 badge.className = `confidence-badge confidence-${result.confidence.toLowerCase().replace(' ', '')}`;
                 
-                // Probability Distribution
                 const p = result.all_probabilities;
                 document.getElementById('allProbabilities').innerHTML = `
-                    <strong> Probability Distribution:</strong><br>
-                    <span class="prob-detail"> Severity 1 (Minor): ${(p.severity_1 * 100).toFixed(1)}%</span><br>
-                    <span class="prob-detail"> Severity 2 (Moderate): ${(p.severity_2 * 100).toFixed(1)}%</span><br>
-                    <span class="prob-detail"> Severity 3 (Serious): ${(p.severity_3 * 100).toFixed(1)}%</span><br>
-                    <span class="prob-detail"> Severity 4 (Severe): ${(p.severity_4 * 100).toFixed(1)}%</span>
+                    <strong>Probability Distribution:</strong><br>
+                    <span class="prob-detail">Severity 1 (Minor): ${(p.severity_1 * 100).toFixed(1)}%</span><br>
+                    <span class="prob-detail">Severity 2 (Moderate): ${(p.severity_2 * 100).toFixed(1)}%</span><br>
+                    <span class="prob-detail">Severity 3 (Serious): ${(p.severity_3 * 100).toFixed(1)}%</span><br>
+                    <span class="prob-detail">Severity 4 (Severe): ${(p.severity_4 * 100).toFixed(1)}%</span>
                 `;
                 modal.style.display = 'flex';
+                
             } catch (error) {
-                alert('Error: API not running at http://localhost:8000\nStart API first: python api/server.py');
+                console.error('Prediction error:', error);
+                
+                let userMessage = 'Prediction failed. ';
+                
+                if (error.message && error.message.includes('Visibility')) {
+                    userMessage = '❌ Visibility must be between 0 and 12 miles.';
+                } else if (error.message && error.message.includes('Temperature')) {
+                    userMessage = '❌ Temperature must be between -50°F and 130°F.';
+                } else if (error.message && error.message.includes('Humidity')) {
+                    userMessage = '❌ Humidity must be between 0% and 100%.';
+                } else if (error.message && error.message.includes('Precipitation')) {
+                    userMessage = '❌ Precipitation must be between 0 and 10 inches.';
+                } else if (error.message && error.message.includes('Hour')) {
+                    userMessage = '❌ Hour must be between 0 and 23.';
+                } else if (error.message && error.message.includes('Month')) {
+                    userMessage = '❌ Month must be between 1 and 12.';
+                } else if (error.message && error.message.includes('Duration')) {
+                    userMessage = '❌ Duration must be between 0 and 1440 minutes.';
+                } else if (error.message && error.message.includes('must be 0 or 1')) {
+                    userMessage = '❌ Checkbox values must be 0 or 1. Please use the checkboxes.';
+                } else {
+                    userMessage = `❌ ${error.message || 'Please check your inputs and try again.'}`;
+                }
+                
+                showError(userMessage);
             } finally {
-                predictBtn.innerHTML = '🔮 Predict Severity';
+                predictBtn.innerHTML = 'Predict Severity';
                 predictBtn.disabled = false;
             }
         });
