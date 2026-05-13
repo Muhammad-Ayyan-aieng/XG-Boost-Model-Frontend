@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accident Severity Predictor | AI Powered</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #370ce0 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 30px 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            color: #e2dfdf;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: rgba(255, 251, 254, 0.9);
+            font-size: 1rem;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: rgba(76, 155, 234, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+        }
+
+        .card h3 {
+            color: #1707cc;
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            border-left: 3px solid #340ef0;
+            padding-left: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .priority-high {
+            background: #c1a60f;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+
+        .priority-medium {
+            background: #ea0909;
+            color: white;
+            font-size: 0.7rem;
+            padding: 2px 8px;
+            border-radius: 20px;
+            margin-left: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 14px;
+        }
+
+        .input-group label {
+            display: block;
+            color: #555;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.85rem;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            outline: none;
+            border-color: #1cd347;
+            box-shadow: 0 0 0 3px rgba(155, 89, 182, 0.2);
+        }
+
+        .slider-value {
+            display: inline-block;
+            background: #25158f;
+            color: white;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            margin-left: 8px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #e0e0e0;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 16px;
+            height: 16px;
+            background: #9b59b6;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        .checkbox-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            flex: 1;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            padding: 8px 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-size: 0.85rem;
+        }
+
+        .checkbox-item:hover {
+            background: #f3e5f5;
+        }
+
+        .checkbox-item input {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #aa1983;
+        }
+
+        .checkbox-item label {
+            cursor: pointer;
+            margin: 0;
+            font-weight: normal;
+            color: #555;
+        }
+
+        .predict-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .predict-btn:hover {
+            transform: scale(1.01);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 30px;
+            padding: 35px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            animation: slideUp 0.4s ease;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover { color: #333; }
+
+        /* NEW STYLES FOR EXPECTED SEVERITY AS PRIMARY */
+        .expected-severity-big {
+            font-size: 72px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .expected-severity-big.sev-1 { color: #28a745; }
+        .expected-severity-big.sev-2 { color: #ffc107; }
+        .expected-severity-big.sev-3 { color: #fd7e14; }
+        .expected-severity-big.sev-4 { color: #dc3545; }
+
+        .confidence-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            margin: 10px auto;
+        }
+
+        .prob-detail {
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .severity-icon { font-size: 50px; margin-bottom: 10px; }
+        .loading {
+            display: inline-block;
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s ease infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @media (max-width: 1100px) {
+            .grid { grid-template-columns: repeat(2, 1fr); }
+        }
+        @media (max-width: 700px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1> Accident Severity Predictor</h1>
+            <p>AI-powered prediction | Based on 7.7M US Accidents | XGBoost Model</p>
+        </div>
+
+        <div class="grid">
+            <!-- CARD 1: Text Keywords -->
+            <div class="card">
+                <h3> Accident Keywords :</h3>
+                <div class="checkbox-grid">
+                    <label class="checkbox-item"><input type="checkbox" id="has_road_closed"> Road Closed</label>
+                    <label class="checkbox-item"><input type="checkbox" id="has_blocked"> Lanes Blocked</label>
+                    <label class="checkbox-item"><input type="checkbox" id="has_jackknife"> Jackknife (Truck)</label>
+                    <label class="checkbox-item"><input type="checkbox" id="has_multi_vehicle"> Multi-Vehicle</label>
+                    <label class="checkbox-item"><input type="checkbox" id="has_slow_traffic"> Slow Traffic</label>
+                    <label class="checkbox-item"><input type="checkbox" id="has_injury"> Injury Reported</label>
+                </div>
+            </div>
+
+            <!-- CARD 2: Road Features -->
+            <div class="card">
+                <h3> Road Features :</h3>
+                <div class="checkbox-grid">
+                    <label class="checkbox-item"><input type="checkbox" id="trafficSignal"> Traffic Signal</label>
+                    <label class="checkbox-item"><input type="checkbox" id="stop"> Stop Sign</label>
+                    <label class="checkbox-item"><input type="checkbox" id="crossing"> Crossing</label>
+                    <label class="checkbox-item"><input type="checkbox" id="junction"> Junction</label>
+                    <label class="checkbox-item"><input type="checkbox" id="roundabout"> Roundabout</label>
+                    <label class="checkbox-item"><input type="checkbox" id="railway"> Railway</label>
+                </div>
+            </div>
+
+            <!-- CARD 3: Time & Location -->
+            <div class="card">
+                <h3> Time & Location :</h3>
+                <div class="input-group">
+                    <label>Hour of Day</label>
+                    <select id="hour">
+                        <option value="0">12 AM</option><option value="1">1 AM</option><option value="2">2 AM</option>
+                        <option value="3">3 AM</option><option value="4">4 AM</option><option value="5">5 AM</option>
+                        <option value="6">6 AM</option><option value="7">7 AM</option><option value="8">8 AM</option>
+                        <option value="9">9 AM</option><option value="10">10 AM</option><option value="11">11 AM</option>
+                        <option value="12" selected>12 PM</option><option value="13">1 PM</option><option value="14">2 PM</option>
+                        <option value="15">3 PM</option><option value="16">4 PM</option><option value="17">5 PM</option>
+                        <option value="18">6 PM</option><option value="19">7 PM</option><option value="20">8 PM</option>
+                        <option value="21">9 PM</option><option value="22">10 PM</option><option value="23">11 PM</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>State</label>
+                    <select id="state">
+                        <option value="GA">Georgia</option><option value="CT">Connecticut</option>
+                        <option value="CA">California</option><option value="TX">Texas</option>
+                        <option value="FL">Florida</option><option value="NY">New York</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Season</label>
+                    <select id="season">
+                        <option value="Spring">Spring</option><option value="Summer" selected>Summer</option>
+                        <option value="Fall">Fall</option><option value="Winter">Winter</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- CARD 4: Weather -->
+            <div class="card">
+                <h3> Weather Conditions :</h3>
+                <div class="input-group">
+                    <label>Temperature (°F) <span id="tempValue" class="slider-value">65</span></label>
+                    <input type="range" id="temperature" min="-50" max="130" value="65" step="1">
+                </div>
+                <div class="input-group">
+                    <label>Humidity (%) <span id="humidityValue" class="slider-value">60</span></label>
+                    <input type="range" id="humidity" min="0" max="100" value="60" step="1">
+                </div>
+                <div class="input-group">
+                    <label>Weather Condition</label>
+                    <select id="weatherCondition">
+                        <option value="FAIR">Fair</option><option value="CLEAR">Clear</option>
+                        <option value="MOSTLY CLOUDY">Mostly Cloudy</option><option value="CLOUDY">Cloudy</option>
+                        <option value="LIGHT RAIN">Light Rain</option><option value="RAIN">Rain</option>
+                        <option value="HEAVY RAIN">Heavy Rain</option><option value="FOG">Fog</option>
+                        <option value="SNOW">Snow</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Precipitation (in)</label>
+                    <input type="number" id="precipitation" value="0" step="0.1" min="0" max="10">
+                </div>
+            </div>
+
+            <!-- CARD 5: Additional -->
+            <div class="card">
+                <h3> Additional Factors :</h3>
+                <div class="input-group">
+                    <label>Month</label>
+                    <select id="month">
+                        <option value="1">Jan</option><option value="2">Feb</option><option value="3">Mar</option>
+                        <option value="4">Apr</option><option value="5">May</option><option value="6" selected>Jun</option>
+                        <option value="7">Jul</option><option value="8">Aug</option><option value="9">Sep</option>
+                        <option value="10">Oct</option><option value="11">Nov</option><option value="12">Dec</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Visibility (miles)</label>
+                    <input type="number" id="visibility" value="10" step="0.5" min="0" max="12">
+                </div>
+                <div class="input-group">
+                    <label>Duration (minutes)</label>
+                    <input type="number" id="duration" value="0" step="5" min="0">
+                </div>
+            </div>
+        </div>
+
+        <button class="predict-btn" id="predictBtn"> Predict Severity</button>
+    </div>
+
+    <!-- Modal Popup - REDESIGNED -->
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div class="severity-icon" id="severityIcon"></div>
+            
+            <!-- EXPECTED SEVERITY (BIG & BOLD - PRIMARY) -->
+            <div class="expected-severity-big" id="expectedSeverityBig">-</div>
+            
+            <!-- Confidence Badge -->
+            <div class="confidence-badge" id="confidenceBadge">-</div>
+            
+            <!-- Probability Distribution -->
+            <div id="allProbabilities" style="margin-top: 20px; font-size: 14px; text-align: left; background: #f5f5f5; padding: 15px; border-radius: 12px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const tempSlider = document.getElementById('temperature');
+        const tempValue = document.getElementById('tempValue');
+        const humiditySlider = document.getElementById('humidity');
+        const humidityValue = document.getElementById('humidityValue');
+
+        tempSlider.addEventListener('input', () => { tempValue.textContent = tempSlider.value; });
+        humiditySlider.addEventListener('input', () => { humidityValue.textContent = humiditySlider.value; });
+
+        const modal = document.getElementById('resultModal');
+        const closeModal = document.querySelector('.close-modal');
+        const predictBtn = document.getElementById('predictBtn');
+
+        function getCheckbox(id) { return document.getElementById(id).checked ? 1 : 0; }
+
+        predictBtn.addEventListener('click', async () => {
+            predictBtn.innerHTML = 'Predicting... <span class="loading"></span>';
+            predictBtn.disabled = true;
+
+            const requestData = {
+                temperature: parseFloat(tempSlider.value),
+                humidity: parseFloat(humiditySlider.value),
+                precipitation: parseFloat(document.getElementById('precipitation').value),
+                visibility: parseFloat(document.getElementById('visibility').value),
+                wind_speed: 5.0,
+                hour: parseInt(document.getElementById('hour').value),
+                month: parseInt(document.getElementById('month').value),
+                day_of_week: 3,
+                is_weekend: 0,
+                junction: getCheckbox('junction'),
+                traffic_signal: getCheckbox('trafficSignal'),
+                crossing: getCheckbox('crossing'),
+                railway: getCheckbox('railway'),
+                stop: getCheckbox('stop'),
+                traffic_calming: 0,
+                roundabout: getCheckbox('roundabout'),
+                amenity: 0,
+                station: 0,
+                no_exit: 0,
+                has_blocked: getCheckbox('has_blocked'),
+                has_jackknife: getCheckbox('has_jackknife'),
+                has_multi_vehicle: getCheckbox('has_multi_vehicle'),
+                has_rollover: 0,
+                has_road_closed: getCheckbox('has_road_closed'),
+                has_slow_traffic: getCheckbox('has_slow_traffic'),
+                has_queueing: 0,
+                has_shoulder: 0,
+                has_injury: getCheckbox('has_injury'),
+                has_fatality: 0,
+                state: document.getElementById('state').value,
+                weather_condition: document.getElementById('weatherCondition').value,
+                time_of_day: 'Afternoon',
+                season: document.getElementById('season').value,
+                sunrise_sunset: 'Day',
+                duration_minutes: parseFloat(document.getElementById('duration').value)
+            };
+
+            try {
+                const response = await fetch('http://localhost:8000/predict', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestData)
+                });
+                const result = await response.json();
+                
+                const expectedSeverity = result.expected_severity;
+                const confidence = result.confidence;
+                
+                // Determine color class based on expected severity
+                let severityClass = 'sev-2';
+                if (expectedSeverity >= 3.5) severityClass = 'sev-4';
+                else if (expectedSeverity >= 2.5) severityClass = 'sev-3';
+                else if (expectedSeverity >= 1.5) severityClass = 'sev-2';
+                else severityClass = 'sev-1';
+                
+                // Display EXPECTED SEVERITY as PRIMARY (BIG)
+                document.getElementById('expectedSeverityBig').innerHTML = expectedSeverity.toFixed(2);
+                document.getElementById('expectedSeverityBig').className = `expected-severity-big ${severityClass}`;
+                
+                // Set icon based on expected severity
+                const icons = {1: ' Minor', 2: ' Moderate', 3: ' Serious', 4: ' Severe'};
+                let iconLevel = 2;
+                if (expectedSeverity >= 3.5) iconLevel = 4;
+                else if (expectedSeverity >= 2.5) iconLevel = 3;
+                else if (expectedSeverity >= 1.5) iconLevel = 2;
+                else iconLevel = 1;
+                document.getElementById('severityIcon').textContent = icons[iconLevel];
+                
+                // Confidence badge
+                const badge = document.getElementById('confidenceBadge');
+                badge.textContent = `${confidence} (${(result.probability * 100).toFixed(1)}%)`;
+                badge.className = `confidence-badge confidence-${result.confidence.toLowerCase().replace(' ', '')}`;
+                
+                // Probability Distribution
+                const p = result.all_probabilities;
+                document.getElementById('allProbabilities').innerHTML = `
+                    <strong> Probability Distribution:</strong><br>
+                    <span class="prob-detail"> Severity 1 (Minor): ${(p.severity_1 * 100).toFixed(1)}%</span><br>
+                    <span class="prob-detail"> Severity 2 (Moderate): ${(p.severity_2 * 100).toFixed(1)}%</span><br>
+                    <span class="prob-detail"> Severity 3 (Serious): ${(p.severity_3 * 100).toFixed(1)}%</span><br>
+                    <span class="prob-detail"> Severity 4 (Severe): ${(p.severity_4 * 100).toFixed(1)}%</span>
+                `;
+                modal.style.display = 'flex';
+            } catch (error) {
+                alert('Error: API not running at http://localhost:8000\nStart API first: python api/server.py');
+            } finally {
+                predictBtn.innerHTML = '🔮 Predict Severity';
+                predictBtn.disabled = false;
+            }
+        });
+
+        closeModal.addEventListener('click', () => { modal.style.display = 'none'; });
+        window.addEventListener('click', (e) => { if (e.target === modal) modal.style.display = 'none'; });
+    </script>
+</body>
+</html>
